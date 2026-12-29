@@ -1,0 +1,62 @@
+name: Build Desktop Apps and Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: medical-ai-windows
+            file: dist/medical-ai.exe
+          - os: ubuntu-latest
+            artifact: medical-ai-linux
+            file: dist/medical-ai-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build Windows EXE
+        if: runner.os == 'Windows'
+        run: pyinstaller --onefile --windowed --name medical-ai desktop/medical_ai_desktop.py
+      - name: Build Linux executable
+        if: runner.os == 'Linux'
+        run: |
+          pyinstaller --onefile --windowed --name medical-ai-linux desktop/medical_ai_desktop.py
+          chmod +x dist/medical-ai-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.file }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="desktop-v1.0.${{ github.run_number }}"
+          gh release create "$TAG" release-files/medical-ai.exe release-files/medical-ai-linux \
+            --title "نسخه دسکتاپ هوش مصنوعی پزشکی $TAG" \
+            --notes "فایل medical-ai.exe برای ویندوز و medical-ai-linux برای لینوکس است. برنامه آموزشی است و جایگزین پزشک نیست."
