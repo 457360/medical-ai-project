@@ -2,8 +2,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$HOME/workspace/android-tools"
-export JAVA_HOME="$TOOLS/jdk-17.0.21.1+2"
-export ANDROID_HOME="$TOOLS/sdk"
+export JAVA_HOME="${JAVA_HOME:-$TOOLS/jdk-17.0.21.1+2}"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$TOOLS/sdk}}"
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="$ANDROID_HOME/build-tools/35.0.0"
 PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar"
