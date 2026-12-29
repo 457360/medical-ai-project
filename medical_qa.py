@@ -10,8 +10,9 @@
 افزودن سؤال و جواب شخصی:
     python3 medical_qa.py --add
 
-اگر متغیرهای محیطی OPENAI_API_KEY و OPENAI_MODEL تنظیم شده باشند،
-برنامه برای سؤال‌هایی که در پایگاه دانش نیستند از مدل زبانی استفاده می‌کند.
+اگر متغیرهای محیطی LLM_API_KEY، LLM_MODEL و LLM_BASE_URL تنظیم شده باشند،
+برنامه برای سؤال‌هایی که در پایگاه دانش نیستند از یک API سازگار با OpenAI
+مثل Cloudflare Workers AI، Groq یا OpenRouter استفاده می‌کند.
 کلید API هرگز داخل کد یا فایل‌های پروژه ذخیره نمی‌شود.
 
 هشدار: این برنامه آموزشی است و جایگزین پزشک یا تشخیص پزشکی نیست.
@@ -73,8 +74,9 @@ def find_local_answer(question, knowledge):
 
 
 def ask_language_model(question):
-    api_key = os.getenv("OPENAI_API_KEY")
-    model = os.getenv("OPENAI_MODEL")
+    api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+    model = os.getenv("LLM_MODEL") or os.getenv("OPENAI_MODEL")
+    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     if not api_key or not model:
         return None
 
@@ -95,7 +97,7 @@ def ask_language_model(question):
     ).encode("utf-8")
 
     request = urllib.request.Request(
-        "https://api.openai.com/v1/chat/completions",
+        f"{base_url}/chat/completions",
         data=payload,
         headers={
             "Authorization": f"Bearer {api_key}",

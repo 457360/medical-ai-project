@@ -150,3 +150,16 @@ python3 medical_qa.py --add
 برای پاسخ آزادانه به سؤال‌های خارج از پایگاه دانش، می‌توان مدل زبانی را با متغیرهای محیطی `OPENAI_API_KEY` و `OPENAI_MODEL` وصل کرد. کلید API نباید داخل کد یا گیت‌هاب قرار بگیرد.
 
 این بخش آموزشی است و جایگزین پزشک یا تشخیص پزشکی نیست.
+
+### API رایگان پیشنهادی: Cloudflare Workers AI
+
+Cloudflare Workers AI روزانه سهمیه رایگان دارد و با قالب سازگار با OpenAI کار می‌کند. بعد از ساخت حساب Cloudflare و توکن API، این متغیرها را در محیط اجرا تنظیم کنید:
+
+```bash
+export LLM_API_KEY="توکن شما"
+export LLM_MODEL="@cf/meta/llama-3.1-8b-instruct"
+export LLM_BASE_URL="https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1"
+python3 medical_qa.py "علت کم‌خونی چیست؟"
+```
+
+`ACCOUNT_ID` را با شناسه حساب Cloudflare خودتان جایگزین کنید. توکن را هرگز در گیت‌هاب یا چت قرار ندهید.
