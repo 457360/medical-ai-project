@@ -27,6 +27,22 @@ from pathlib import Path
 
 
 KNOWLEDGE_FILE = Path(__file__).with_name("knowledge_base.json")
+ENV_FILE = Path(__file__).with_name(".env")
+
+
+def load_env_file():
+    """خواندن تنظیمات محلی .env بدون بازنویسی متغیرهای محیطی موجود."""
+    if not ENV_FILE.exists():
+        return
+    for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env_file()
 
 
 def normalize(text):
