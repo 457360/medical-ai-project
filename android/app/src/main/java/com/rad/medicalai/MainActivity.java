@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         tabs.addView(tabButton("چت‌بات", v -> showChat()), weight());
         tabs.addView(tabButton("آزمون", v -> startQuiz()), weight());
         tabs.addView(tabButton("مدل", v -> showModel()), weight());
+        tabs.addView(tabButton("ایجنت", v -> showAgent()), weight());
         tabs.addView(tabButton("تنظیم API", v -> showSettings()), weight());
         root.addView(tabs);
 
@@ -322,6 +323,25 @@ public class MainActivity extends Activity {
         double confidence = benign ? benignProbability : 1 - benignProbability;
         return "پیش‌بینی مدل: " + (benign ? "خوش‌خیم" : "بدخیم") +
                 "\nاطمینان مدل: " + String.format("%.2f", confidence * 100) + "٪";
+    }
+
+
+    private void showAgent() {
+        clear();
+        content.addView(text("ایجنت آموزشی", 23, true));
+        content.addView(text("موضوع را وارد کن؛ ایجنت برنامه مطالعه می‌سازد، توضیح می‌دهد و بعد آزمون می‌گیرد.", 17, false));
+        EditText topic = input("مثلاً: قلب", false);
+        content.addView(topic);
+        TextView plan = text("", 18, false);
+        content.addView(action("ساخت برنامه مطالعه", v -> {
+            String name = topic.getText().toString().trim();
+            if (name.isEmpty()) name = "پزشکی";
+            String explanation = localAnswer(name);
+            plan.setText("برنامه مطالعه «" + name + "»:\n۱. مفهوم اصلی را یاد بگیر.\n۲. بدون نگاه‌کردن برای خودت توضیح بده.\n۳. آزمون کوتاه بده.\n۴. فقط اشتباه‌ها را دوباره بخوان." +
+                    (explanation == null ? "" : "\n\nتوضیح کوتاه:\n" + explanation));
+        }));
+        content.addView(plan);
+        content.addView(action("شروع آزمون ایجنت", v -> startQuiz()));
     }
 
     private void showSettings() {

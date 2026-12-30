@@ -76,14 +76,17 @@ class MedicalAIApp(tk.Tk):
         self.chat_tab = ttk.Frame(tabs)
         self.quiz_tab = ttk.Frame(tabs)
         self.model_tab = ttk.Frame(tabs)
+        self.agent_tab = ttk.Frame(tabs)
         self.settings_tab = ttk.Frame(tabs)
         tabs.add(self.chat_tab, text="چت‌بات")
         tabs.add(self.quiz_tab, text="آزمون")
         tabs.add(self.model_tab, text="مدل")
+        tabs.add(self.agent_tab, text="ایجنت آموزشی")
         tabs.add(self.settings_tab, text="تنظیم API")
         self.build_chat()
         self.build_quiz()
         self.build_model()
+        self.build_agent()
         self.build_settings()
 
     def build_chat(self):
@@ -250,6 +253,26 @@ class MedicalAIApp(tk.Tk):
         benign = benign_probability >= 0.5
         confidence = benign_probability if benign else 1 - benign_probability
         return f"پیش‌بینی مدل: {'خوش‌خیم' if benign else 'بدخیم'}\nاطمینان مدل: {confidence * 100:.2f}٪"
+
+
+    def build_agent(self):
+        ttk.Label(self.agent_tab, text="ایجنت آموزشی", font=("Tahoma", 17, "bold")).pack(pady=12)
+        ttk.Label(self.agent_tab, text="موضوع را وارد کن؛ ایجنت برنامه مطالعه می‌سازد، توضیح می‌دهد و بعد آزمون می‌گیرد.").pack(pady=6)
+        self.agent_topic = ttk.Entry(self.agent_tab, width=60, font=("Tahoma", 13))
+        self.agent_topic.pack(pady=10)
+        self.agent_plan = tk.Text(self.agent_tab, height=15, wrap="word", font=("Tahoma", 13))
+        ttk.Button(self.agent_tab, text="ساخت برنامه مطالعه", command=self.make_agent_plan).pack(pady=6)
+        self.agent_plan.pack(fill="both", expand=True, padx=20, pady=10)
+        ttk.Button(self.agent_tab, text="شروع آزمون ایجنت", command=self.start_quiz).pack(pady=8)
+
+    def make_agent_plan(self):
+        topic = self.agent_topic.get().strip() or "پزشکی"
+        explanation = self.local_answer(topic)
+        text = f"برنامه مطالعه «{topic}»:\n۱. مفهوم اصلی را یاد بگیر.\n۲. بدون نگاه‌کردن برای خودت توضیح بده.\n۳. آزمون کوتاه بده.\n۴. فقط اشتباه‌ها را دوباره بخوان."
+        if explanation:
+            text += f"\n\nتوضیح کوتاه:\n{explanation}"
+        self.agent_plan.delete("1.0", "end")
+        self.agent_plan.insert("1.0", text)
 
     def build_settings(self):
         ttk.Label(self.settings_tab, text="اتصال Cloudflare Workers AI", font=("Tahoma", 16, "bold")).pack(pady=12)

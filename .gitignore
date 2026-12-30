@@ -2,3 +2,4 @@ __pycache__/
 packages/
 .venv/
 .env
+study_progress.json
